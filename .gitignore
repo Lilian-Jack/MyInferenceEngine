@@ -1,0 +1,65 @@
+# ---------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------
+# Entraînement (artefacts régénérables avec train.py)
+# ---------------------------------------------------------------
+# Modèles Stable-Baselines3 sauvegardés : on versionne plutôt le .onnx exporté.
+# Retire cette ligne si tu veux aussi publier le .zip.
+*.zip
+# Journaux d'entraînement (TensorBoard, Monitor)
+logs/
+runs/
+tensorboard/
+*.monitor.csv
+# Vidéos brutes d'atterrissage (le GIF du README, lui, reste versionné)
+videos/
+*.mp4
+
+# ---------------------------------------------------------------
+# C++ / CMake
+# ---------------------------------------------------------------
+build/
+build-*/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.exe
+# Code généré par protoc, s'il atterrit hors du dossier build/
+*.pb.cc
+*.pb.h
+
+# ---------------------------------------------------------------
+# Profilage et benchmarks
+# ---------------------------------------------------------------
+perf.data*
+*.tracy
+*.nsys-rep
+*.ncu-rep
+
+# ---------------------------------------------------------------
+# Éditeurs et système
+# ---------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# ---------------------------------------------------------------
+# Secrets éventuels
+# ---------------------------------------------------------------
+.env
