@@ -1,18 +1,30 @@
 #include <catch2/catch_test_macros.hpp>
-#include "tensor.h"
-
+#include "engine/tensor.h"
+#include <numeric>
+#include <stdexcept>
 TEST_CASE("Tensor dimensions") {
 
     Tensor tensor({2, 3, 4});
 
+    Tensor tensorVide({});
+
     REQUIRE(tensor.getSize() == 24);
+    REQUIRE(tensorVide.getSize() == 1);
+    
 }
 
 TEST_CASE("Tensor index access") {
 
     Tensor tensor({2, 3, 4});
-
-    tensor.data()[0] = 42.0f;
-
-    REQUIRE(tensor.getIndex({0, 0, 0}) == 42.0f);
+    std::vector<float> v(tensor.getSize());
+    std::iota(v.begin(), v.end(), 1);
+    tensor.setData(v);
+    tensor.setValue({0,0,1},20.0f);
+    REQUIRE(tensor.getValue({0,0,1})==20.0f);
+    REQUIRE(tensor.getValue({1,0,0})==13.0f);
+    REQUIRE(tensor.getValue({0,1,0})==5.0f);
+    REQUIRE(tensor.getValue({1,2,3})==24.0f);
+    REQUIRE_THROWS(tensor.getValue({1}));
+    REQUIRE_THROWS(Tensor({2,2},{1,2,3}));
+    REQUIRE_THROWS_AS(tensor.getValue({2,0,0}),std::out_of_range);
 }

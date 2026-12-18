@@ -10,4 +10,5 @@ target_compile_options(engine_tensor
         -Wall
         -Wextra
         -Wpedantic
+        -Wconversion
 )
