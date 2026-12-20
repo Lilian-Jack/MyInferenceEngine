@@ -4,6 +4,7 @@ add_executable(tools
 target_link_libraries(tools
     PRIVATE
         engine
+        onnx_proto
 )
 
 target_compile_options(tools

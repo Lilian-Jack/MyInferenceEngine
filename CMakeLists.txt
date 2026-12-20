@@ -9,7 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 include(CTest)
 
 add_subdirectory(engine)
-
+add_subdirectory(tools)
 if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
