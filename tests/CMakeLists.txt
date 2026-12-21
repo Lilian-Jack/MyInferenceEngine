@@ -1,7 +1,8 @@
 find_package(Catch2 3 REQUIRED)
 
 add_executable(tests
-    cpp/test_tensor.cpp)
+    cpp/test_tensor.cpp
+    cpp/test_loader_onnx.cpp)
 
 
 target_link_libraries(tests
@@ -15,6 +16,10 @@ target_compile_options(tests
         -Wall
         -Wextra
         -Wpedantic
+)
+
+target_compile_definitions(tests PRIVATE
+    MODELS_DIR="${CMAKE_SOURCE_DIR}/models"
 )
 
 include(Catch)
