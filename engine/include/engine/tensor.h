@@ -3,7 +3,8 @@
 #include <cstddef>
 #include <stdexcept>
 
-class Tensor {
+namespace engine {
+    class Tensor {
     public:
         explicit Tensor(std::vector<size_t> dimensions, std::vector<float> data);
         explicit Tensor(std::vector<size_t> dimensions);
@@ -30,4 +31,5 @@ class Tensor {
         std::vector<float> _data;
         std::vector<size_t> _shape;
         std::vector<size_t> _strides;
-};  
+    };  
+}
