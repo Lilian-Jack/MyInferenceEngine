@@ -2,7 +2,9 @@ find_package(Catch2 3 REQUIRED)
 
 add_executable(tests
     cpp/test_tensor.cpp
-    cpp/test_loader_onnx.cpp)
+    cpp/test_loader_onnx.cpp
+    cpp/test_tanh.cpp
+    cpp/test_gemm.cpp)
 
 
 target_link_libraries(tests

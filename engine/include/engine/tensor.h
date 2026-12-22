@@ -12,6 +12,7 @@ namespace engine {
 
         size_t getSize() const {return _data.size();}
 
+        //float * plutot que std::vector<float>& pour éviter de donner trop de pouvoir, empêche un data().resize(10)
         float* data() noexcept {return _data.data();}
         const float* data() const noexcept {return _data.data();}
 

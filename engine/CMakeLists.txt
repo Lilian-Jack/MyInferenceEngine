@@ -16,7 +16,8 @@ target_link_libraries(onnx_proto PUBLIC protobuf::libprotobuf)
 
 add_library(engine STATIC
     src/tensor.cpp
-    src/onnx_loader.cpp)
+    src/onnx_loader.cpp
+    src/kernels.cpp)
 
 target_include_directories(engine
     PUBLIC
