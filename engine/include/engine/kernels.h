@@ -1,3 +1,4 @@
+#pragma once
 #include "engine/tensor.h"
 
 namespace engine::kernels {
@@ -6,6 +7,10 @@ namespace engine::kernels {
         float beta = 1.0f; 
         bool transA = false;
         bool transB = false;
+    };
+
+    struct TanhAttributes {
+        //vide la structure permet simplement de reconnaitre un noeud Tanh dans le moteur
     };
 
     struct GemmInput {
