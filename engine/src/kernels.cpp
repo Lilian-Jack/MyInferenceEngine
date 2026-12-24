@@ -73,7 +73,7 @@ namespace engine::kernels {
                     else if(shape==std::vector<size_t>{M,1}){
                         c_value = input.C->data()[i];
                     }
-                    else if(shape==std::vector<size_t>{1,1}){
+                    else if(shape==std::vector<size_t>{1,1} || shape==std::vector<size_t>{1} || shape==std::vector<size_t>{}){
                         c_value = input.C->data()[0];
                     }
                     else {
