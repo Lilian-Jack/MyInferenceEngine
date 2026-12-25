@@ -8,7 +8,9 @@
 #include <iterator>
 #include <vector>
 #include <iostream>
+#include <format>
 #include <algorithm>
+#include <string>
 namespace {
     engine::Operator node_to_operator(const engine::Node& node){
         switch(node.type){
@@ -99,8 +101,12 @@ namespace {
         std::vector<std::vector<size_t>> dimensions;
         if(const auto* ptr = std::get_if<engine::kernels::GemmAttributes>(&op)){
             if(inputs.size()<2 || inputs.size()>3) throw std::runtime_error("Nombre d'inputs incorrect pour l'opérateur gemm dans get_dimensions_outputs");
-            if(inputs[0].size() != 2 || inputs[1].size() != 2) throw std::runtime_error("Gemm attend deux matrices 2D");
-            
+            if(inputs[0].size() != 2 || inputs[1].size() != 2) throw std::runtime_error(std::format(
+                                                                    "Gemm attend deux matrices 2D : dims=({}, {}) | input0=[{}]",
+                                                                    inputs[0].size(), inputs[1].size(),
+                                                                    [&] { std::string s; for (auto x : inputs[0]) s += std::to_string(x) + " "; return s; }()
+                                                                ));
+
             size_t rows_a = ptr->transA ? inputs[0][1] : inputs[0][0];
             size_t cols_a = ptr->transA ? inputs[0][0] : inputs[0][1];
 
@@ -165,6 +171,7 @@ namespace engine {
                     //on ignore les entrées optionnelles non utilisés (comme la matrice C d'un gemm)
                     if(name_input.empty()) continue;
                     Tensor * t = &_library.at(name_input);
+                    if(t->shape().size()==0) throw std::runtime_error("Tensor de dimensions 0 pour : " + name_input);
                     dimensions_inputs.push_back(t->shape());
                     node_engine.inputs.push_back(t);
                 }

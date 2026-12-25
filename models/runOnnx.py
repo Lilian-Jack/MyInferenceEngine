@@ -54,3 +54,28 @@ def evaluate_onnx(onnx_model: str, nb_episode: int):
     affichage(onnx_model + ".onnx", rewards_onnx)
     affichage(onnx_model + " (PyTorch)", rewards_torch)
 
+
+def evaluate_onnxruntime(onnx_model: str, nb_episode:int):
+    ort_sess = ort.InferenceSession(onnx_model + ".onnx")
+    eval_env_onnx = gym.make("LunarLander-v3")
+    
+    episode_reward_onnx = 0
+
+    rewards_onnx = []
+
+    for i in range(nb_episode):
+        current_seed = 41 + i
+        obs_onnx, _ = eval_env_onnx.reset(seed=current_seed)
+        print(obs_onnx.tolist())
+        done_onnx = False
+        while not (done_onnx):
+            if not done_onnx:
+                obs_input = np.expand_dims(obs_onnx, axis=0).astype(np.float32)
+                outputs = ort_sess.run(None, {'observations': obs_input})
+                print(outputs)
+                action_onnx = int(np.argmax(outputs[0], axis=1)[0])
+        
+                obs_onnx, r_onnx, term_onnx, trunc_onnx, _ = eval_env_onnx.step(action_onnx)
+                episode_reward_onnx += r_onnx
+                done_onnx = term_onnx or trunc_onnx
+    eval_env_onnx.close()
