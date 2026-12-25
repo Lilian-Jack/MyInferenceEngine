@@ -5,6 +5,7 @@
 #include <queue>
 #include <cstdint>
 #include <cassert>
+#include <iostream>
 #include <algorithm>
 namespace {
     engine::Operator node_to_operator(const engine::Node& node){
@@ -129,15 +130,73 @@ namespace {
 namespace engine {
     Engine::Engine(Graph && graph)
     {
-        //1.Allocation puis ajouts des initializers dans library (création du set de noms available pour le tri)
-        //2.Allocation des différents tensors avec vérification des dimensions
-        //3.Tri topologique
+        //1. Déplacement des initialisateurs dans _library et ajout dans availables (set pour faire le tri topologique)
+        std::unordered_set<std::string> availables;
 
-        //4.Pour chaque node
-        //4.1 Création d'un node engine 
-        //4.2 calcul de l'operator
-        //4.3 Ajout des tensors alloué
+        for(auto & initializer : graph.initializers){
+            availables.insert(initializer.first);
+            _library.insert(std::move(initializer));
+        }
 
-        //5.Création d'un std::map producer et consommer pour connaitre les inputs et outputs et vérifier que les sorties sont bien produites
+        //2. Allocation des entrées du graph et ajout dans _library, availables et _inputs
+        for(const auto& input : graph.inputs){
+            auto [it, inserted]= _library.try_emplace(input.name,Tensor(input.dimensions));
+            if(inserted){
+                availables.insert(it->first);
+                _inputs.push_back(&it->second);
+            }else throw std::runtime_error("Inputs présent en double avec l'input : " + it->first);
+        }
+
+        //3. Tri topologique des noeuds du graphe
+        std::vector<engine::Node> sorted_nodes = topological_sort_nodes(graph.nodes,availables);
+
+        //4. Itération sur chaque noeud triée et création des noeuds de l'engine
+        for(const auto & node : sorted_nodes){
+            try{
+                NodeEngine node_engine;
+                //4.1 Création de l'opérateur
+                node_engine.op = node_to_operator(node);
+
+                //4.2 Récupération des dimensions des entrées pour déterminer la dimension des outputs et ajout des les inputs du node engine l'adresse des inputs
+                std::vector<std::vector<size_t>> dimensions_inputs;
+                for(const auto & name_input : node.inputs) {
+                    //on ignore les entrées optionnelles non utilisés (comme la matrice C d'un gemm)
+                    if(name_input.empty()) continue;
+                    Tensor * t = &_library.at(name_input);
+                    dimensions_inputs.push_back(t->shape());
+                    node_engine.inputs.push_back(t);
+                }
+
+                //4.3 Calcul des dimensions des outputs
+                std::vector<std::vector<size_t>> dimensions_outputs = get_dimensions_outputs(node_engine.op,dimensions_inputs);
+
+                if(dimensions_outputs.size()!=node.outputs.size()) throw std::runtime_error("Les dimensions des outputs ne correspondent pas au nombre d'ouputs");
+
+                //4.4 Allocation des sorties dans library et ajouts des outputs dans les outputs du node engine
+                for(size_t i = 0; i<node.outputs.size(); i++){
+                    auto [it, inserted] = _library.try_emplace(node.outputs[i],Tensor(dimensions_outputs[i]));
+                    if(inserted) node_engine.outputs.push_back(&it->second);
+                    else throw std::runtime_error("Output présent en double sur l'ouput : " + it->first);
+                }
+
+                //4.5 ajout du node engine final à _nodes
+                _nodes.push_back(std::move(node_engine));
+            }catch(const std::exception & e){
+                throw std::runtime_error("Erreur le node " + node.name + " : " + e.what());
+            }
+        }
+
+        //5 Vérification des dimensions des outputs finaux 
+        for(const auto & output : graph.outputs){
+            if(auto it = _library.find(output.name); it!=_library.end()){
+                if(it->second.shape()==output.dimensions) _outputs.push_back(&it->second);
+                else throw std::runtime_error("Un des output finaux n'a pas les mêmes dimensions que celui du graph : " + output.name); 
+            }else throw std::runtime_error("Output finaux non présent dans _library : " + output.name);
+        }
+    }
+
+    const Tensor& Engine::run(const Tensor& observations){
+        //1. Vérification des dimensions de l'observations
+        if(observations.shape()!=)
     }
 }
