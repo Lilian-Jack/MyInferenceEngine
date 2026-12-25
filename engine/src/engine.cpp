@@ -5,6 +5,8 @@
 #include <queue>
 #include <cstdint>
 #include <cassert>
+#include <iterator>
+#include <vector>
 #include <iostream>
 #include <algorithm>
 namespace {
@@ -107,7 +109,7 @@ namespace {
 
             size_t M = rows_a;
             size_t N = cols_b;
-            if(rows_b=!cols_a) throw std::runtime_error("Valeur de K incohérente pour la matrice A et B");
+            if(rows_b!=cols_a) throw std::runtime_error("Valeur de K incohérente pour la matrice A et B");
 
             if(inputs.size()==3 && 
                     !(inputs[2]==std::vector<size_t>{1,N} ||
@@ -197,6 +199,26 @@ namespace engine {
 
     const Tensor& Engine::run(const Tensor& observations){
         //1. Vérification des dimensions de l'observations
-        if(observations.shape()!=)
+        if(observations.shape()!=_inputs[0]->shape()) throw std::runtime_error("Dimensions incohérentes pour le premier input.");
+        std::copy(observations.data(),observations.data() + observations.getSize(),_inputs[0]->data());
+
+        //2.Execution dans l'ordre topologique de chaque noeud du graph
+        for(const auto& node : _nodes){
+            if(const auto* ptr = std::get_if<engine::kernels::GemmAttributes>(&node.op)){
+                engine::kernels::GemmInput input{
+                    .A = *node.inputs[0],
+                    .B = *node.inputs[1],
+                    .C = node.inputs.size()==3 ? node.inputs[2] : nullptr 
+                };
+                engine::kernels::gemm(input,*node.outputs[0],*ptr);
+            }
+            else if(std::get_if<engine::kernels::TanhAttributes>(&node.op)){
+                engine::kernels::tanh(*node.inputs[0],*node.outputs[0]);
+            }else throw std::runtime_error("Opérateur inconnu rencontré pendant l'inférence !");
+        }
+
+        //3. renvoit de l'ouput final
+        return *_outputs[0];
+
     }
 }
