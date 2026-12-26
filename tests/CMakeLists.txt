@@ -19,6 +19,7 @@ target_compile_options(tests
         -Wall
         -Wextra
         -Wpedantic
+        -Wshadow
 )
 
 target_compile_definitions(tests PRIVATE

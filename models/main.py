@@ -16,4 +16,4 @@ BASE_DIR = Path(__file__).resolve().parent
 
 #exportOnnx("models/ppo_lunar_lander")
 #evaluate_onnx(str(BASE_DIR / "ppo_lunar_lander"), 200)
-evaluate_onnxruntime(str(BASE_DIR / "ppo_lunar_lander"), 1)
+evaluate_onnxruntime(str(BASE_DIR / "ppo_lunar_lander"), 5,"resultatOnnxruntimeLunarLander")
