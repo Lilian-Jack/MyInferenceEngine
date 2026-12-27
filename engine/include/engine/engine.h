@@ -20,6 +20,8 @@ namespace engine {
         
         const Tensor& run(const Tensor& observations);
 
+        std::vector<std::vector<size_t>> get_input_shape() const;
+
     private:
 
         struct NodeEngine {

@@ -228,4 +228,12 @@ namespace engine {
         return *_outputs[0];
 
     }
+
+    std::vector<std::vector<size_t>>  Engine::get_input_shape() const {
+        std::vector<std::vector<size_t>> input_shape;
+        for(auto input : _inputs){
+            input_shape.push_back(input->shape());
+        }
+        return input_shape;
+    }
 }

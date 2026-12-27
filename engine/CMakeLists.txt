@@ -26,6 +26,8 @@ target_include_directories(engine
 
 target_link_libraries(engine PUBLIC onnx_proto)
 
+set_target_properties(engine onnx_proto PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 target_compile_options(engine
     PRIVATE
         -Wall
