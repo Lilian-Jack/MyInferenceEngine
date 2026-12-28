@@ -49,7 +49,9 @@ namespace engine::kernels {
         size_t M = a_rows;
         size_t K = a_cols;
         size_t N = b_cols;
-        assert(K== b_rows);
+        if(b_rows != K){
+            throw std::runtime_error("Dimensions incompatibles pour GEMM");
+        }
         assert(output.shape()[0] == M && output.shape()[1] == N);
         float somme,a,b;
         for(size_t i = 0; i < M; i++){

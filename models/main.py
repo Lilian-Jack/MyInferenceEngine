@@ -5,7 +5,7 @@ from exportOnnx import exportOnnx
 from runOnnx import evaluate_onnx, evaluate_onnxruntime
 from stable_baselines3 import PPO
 from pathlib import Path
-from testMyEngine import runInferenceMyEngine
+from testMyEngine import runInferenceComparaison
 BASE_DIR = Path(__file__).resolve().parent
 #if(not os.path.exists("ppo_lunar_lander.zip")):
     #training_lunarLander()
@@ -18,4 +18,4 @@ BASE_DIR = Path(__file__).resolve().parent
 #evaluate_onnx(str(BASE_DIR / "ppo_lunar_lander"), 200)
 #evaluate_onnxruntime(str(BASE_DIR / "ppo_lunar_lander"), 5,"resultatOnnxruntimeLunarLander")
 
-runInferenceMyEngine(str(BASE_DIR / "ppo_lunar_lander.onnx"),200)
+runInferenceComparaison(str(BASE_DIR / "ppo_lunar_lander.onnx"),200)
