@@ -5,6 +5,7 @@ from lunar_lander.evaluate import affichage
 from pathlib import Path
 import time
 import sys
+import imageio.v2 as imageio
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -83,3 +84,68 @@ def runInferenceComparaison(onnx_model: str, nb_episode: int):
     print("===============================\n")
 
     affichage(Path(onnx_model).name + " (MyInferenceEngine)", rewards)
+
+def runBestEpisode(onnx_model: str, nb_episode: int, gif_path: str):
+    engine = my_engine.MyInferenceEngine(onnx_model)
+
+    # Render_mode permet de récupérer les images du jeu
+    eval_env = gym.make("LunarLander-v3", render_mode="rgb_array")
+
+    best_reward = float("-inf")
+    best_frames = []
+
+    rewards = []
+    
+    for i in range(nb_episode):
+        current_seed = 42 + i
+        obs, _ = eval_env.reset(seed=current_seed)
+
+        episode_reward = 0
+        done = False
+
+        frames = [eval_env.render()]
+
+        while not done:
+
+            obs_float = obs.astype(np.float32, copy=False)
+
+            # Inférence avec MyInferenceEngine
+            my_outputs = engine.run(obs_float)
+
+            # Sélection de l'action
+            action = int(np.argmax(my_outputs))
+
+            # Exécution de l'action
+            obs, reward, terminated, truncated, _ = eval_env.step(action)
+
+            episode_reward += reward
+            done = terminated or truncated
+
+            # Capture de l'image
+            frames.append(eval_env.render())
+
+        rewards.append(episode_reward)
+
+        # Conservation du meilleur épisode
+        if episode_reward > best_reward:
+            best_reward = episode_reward
+            best_frames = frames
+
+    eval_env.close()
+
+    # Génération du GIF
+    imageio.mimsave(
+        gif_path,
+        best_frames,
+        fps=30,
+        loop=0
+    )
+
+    print("\n========== RÉSULTATS ==========")
+    print(f"Nombre d'épisodes : {nb_episode}")
+    print(f"Meilleur reward   : {best_reward:.2f}")
+    print(f"Reward moyen      : {np.mean(rewards):.2f}")
+    print(f"GIF sauvegardé    : {gif_path}")
+    print("===============================\n")
+
+    return best_reward, np.mean(rewards)
